@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reading the Jail Forecast: A Community Companion | Chuckanut Health Foundation</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,wght@0,300;0,400;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal:#6c8a8b; --teal-dk:#4a6364; --teal-lt:#d0dfe0;
+  --olive:#96a821; --olive-dk:#758246;
+  --amber:#d1963c; --amber-lt:#f0cfa0;
+  --near-black:#231f20; --dark-gray:#58585a; --mid-gray:#939598;
+  --paper:#f9f8f4; --cream:#f0ece2; --rule:rgba(35,31,32,.1);
+  --rose:#8b2a2a;
+  --section-w:1200px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Nunito Sans',Helvetica,Arial,sans-serif;background:var(--paper);color:var(--near-black);line-height:1.65;font-size:16px;}
+
+/* ── MASTHEAD ── */
+.masthead{background:var(--teal-dk);border-bottom:3px solid var(--amber);position:sticky;top:0;z-index:200;}
+.mi{max-width:var(--section-w);margin:0 auto;padding:10px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.bm{width:36px;height:36px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.bm svg{width:22px;height:18px;display:block;}
+.bname{font-size:.9rem;font-weight:800;color:#fff;}
+.bsub{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-lt);}
+.nav-links{display:flex;gap:6px;flex-wrap:wrap;}
+.nav-link{font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal-lt);text-decoration:none;padding:4px 10px;border:1px solid rgba(208,223,224,.3);border-radius:2px;transition:all .2s;}
+.nav-link:hover{color:#fff;border-color:rgba(208,223,224,.7);}
+
+/* ── HERO ── */
+.hero{background:linear-gradient(150deg,#0a1515 0%,var(--teal-dk) 50%,#1a2e1a 100%);padding:56px 28px 48px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 50% 70% at 80% 20%,rgba(150,168,33,.15),transparent 65%);}
+.hi{max-width:var(--section-w);margin:0 auto;position:relative;}
+.eye{font-size:.62rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.eye::before{content:'';display:inline-block;width:20px;height:1px;background:var(--amber);}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(1.9rem,3.8vw,3.2rem);line-height:1.08;color:#fff;margin-bottom:12px;max-width:800px;}
+.hero h1 em{color:var(--amber-lt);font-style:italic;}
+.hero-deck{color:rgba(255,255,255,.78);font-size:.95rem;max-width:680px;line-height:1.78;margin-bottom:28px;}
+.hero-stats{display:flex;gap:0;flex-wrap:wrap;max-width:860px;border:1px solid rgba(255,255,255,.1);border-radius:4px;overflow:hidden;}
+.hs{flex:1;min-width:120px;padding:14px 18px;border-right:1px solid rgba(255,255,255,.08);}
+.hs:last-child{border-right:none;}
+.hn{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:900;line-height:1;color:var(--amber);}
+.hl{font-size:.57rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-lt);margin-top:3px;}
+
+/* ── HOW TO USE ── */
+.how-to{background:var(--teal-dk);border-top:1px solid rgba(255,255,255,.08);}
+.how-inner{max-width:var(--section-w);margin:0 auto;padding:18px 28px;display:flex;align-items:flex-start;gap:28px;flex-wrap:wrap;}
+.how-title{font-size:.62rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);white-space:nowrap;padding-top:3px;}
+.how-legend{display:flex;gap:20px;flex-wrap:wrap;}
+.hl-item{display:flex;align-items:center;gap:8px;font-size:.78rem;color:rgba(255,255,255,.8);}
+.hl-dot{width:12px;height:12px;border-radius:2px;flex-shrink:0;}
+.ld-pasquo{background:#6c8a8b;}
+.ld-chf{background:#96a821;}
+.ld-data{background:#d1963c;}
+.ld-ord{background:#8b2a2a;}
+
+/* ── TOC ── */
+.toc-bar{background:var(--cream);border-bottom:2px solid var(--rule);}
+.toc-inner{max-width:var(--section-w);margin:0 auto;padding:14px 28px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.toc-label{font-size:.6rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mid-gray);margin-right:4px;}
+.toc-btn{font-size:.68rem;font-weight:700;padding:5px 12px;border:1px solid rgba(74,99,100,.3);border-radius:3px;color:var(--teal-dk);text-decoration:none;background:#fff;cursor:pointer;transition:all .2s;}
+.toc-btn:hover{background:var(--teal-dk);color:#fff;border-color:var(--teal-dk);}
+
+/* ── MAIN WRAP ── */
+.wrap{max-width:var(--section-w);margin:0 auto;padding:0 28px 80px;}
+
+/* ── SECTION ── */
+.section{margin-top:56px;padding-top:8px;}
+.section-anchor{display:block;margin-top:-80px;padding-top:80px;}
+.section-header{display:flex;align-items:flex-start;gap:16px;padding-bottom:14px;border-bottom:2px solid var(--rule);margin-bottom:24px;}
+.section-num{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900;color:var(--teal-lt);line-height:1;flex-shrink:0;}
+.section-title-block{}
+.section-eyebrow{font-size:.58rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin-bottom:4px;}
+.section-title{font-family:'Playfair Display',serif;font-size:1.55rem;font-weight:700;color:var(--near-black);line-height:1.2;}
+
+/* ── TWO COLUMN LAYOUT ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px;}
+@media(max-width:860px){.two-col,.three-col{grid-template-columns:1fr;}}
+
+/* ── CARDS ── */
+.card{background:#fff;border:1px solid var(--rule);border-radius:5px;padding:20px 22px;box-shadow:0 1px 6px rgba(0,0,0,.04);}
+.card-tag{font-size:.57rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:3px 9px;border-radius:2px;display:inline-block;margin-bottom:8px;}
+.tag-pasquo{background:rgba(108,138,139,.1);color:var(--teal-dk);border:1px solid rgba(108,138,139,.25);}
+.tag-chf{background:rgba(150,168,33,.1);color:var(--olive-dk);border:1px solid rgba(150,168,33,.3);}
+.tag-data{background:rgba(209,150,60,.12);color:#8a5a10;border:1px solid rgba(209,150,60,.3);}
+.tag-ordinance{background:rgba(139,42,42,.08);color:var(--rose);border:1px solid rgba(139,42,42,.2);}
+.tag-question{background:rgba(35,31,32,.06);color:var(--dark-gray);border:1px solid rgba(35,31,32,.15);}
+.card-title{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--near-black);margin-bottom:8px;line-height:1.3;}
+.card-body{font-size:.84rem;color:var(--dark-gray);line-height:1.72;}
+.card-body strong{color:var(--near-black);}
+.card-body em{color:var(--teal-dk);}
+
+/* Pasquo says panel */
+.pasquo-says{background:rgba(108,138,139,.06);border-left:4px solid var(--teal);border-radius:0 5px 5px 0;padding:16px 20px;margin-bottom:16px;}
+.ps-label{font-size:.57rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-dk);margin-bottom:6px;}
+.ps-body{font-size:.86rem;color:var(--dark-gray);line-height:1.7;}
+.ps-body strong{color:var(--near-black);}
+.ps-quote{font-style:italic;color:var(--teal-dk);border-left:3px solid var(--teal-lt);padding-left:12px;margin:10px 0;font-size:.84rem;line-height:1.6;}
+
+/* CHF analysis panel */
+.chf-analysis{background:rgba(150,168,33,.05);border-left:4px solid var(--olive);border-radius:0 5px 5px 0;padding:16px 20px;margin-bottom:16px;}
+.ca-label{font-size:.57rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--olive-dk);margin-bottom:6px;}
+.ca-body{font-size:.86rem;color:var(--dark-gray);line-height:1.7;}
+.ca-body strong{color:var(--near-black);}
+
+/* Data callout */
+.data-callout{background:rgba(209,150,60,.06);border-left:4px solid var(--amber);border-radius:0 5px 5px 0;padding:16px 20px;margin-bottom:16px;}
+.dc-label{font-size:.57rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#8a5a10;margin-bottom:6px;}
+.dc-body{font-size:.86rem;color:var(--dark-gray);line-height:1.7;}
+
+/* Ordinance callout */
+.ord-callout{background:rgba(139,42,42,.05);border-left:4px solid var(--rose);border-radius:0 5px 5px 0;padding:16px 20px;margin-bottom:16px;}
+.oc-label{font-size:.57rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--rose);margin-bottom:6px;}
+.oc-body{font-size:.86rem;color:var(--dark-gray);line-height:1.7;}
+
+/* Question panel */
+.question-panel{background:#fff;border:1px solid rgba(35,31,32,.12);border-radius:5px;padding:16px 20px;margin-bottom:16px;}
+.qp-label{font-size:.57rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mid-gray);margin-bottom:6px;}
+.qp-body{font-size:.86rem;color:var(--dark-gray);line-height:1.7;font-style:italic;}
+
+/* Stat trio */
+.stat-trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border:1px solid var(--rule);border-radius:5px;overflow:hidden;margin-bottom:20px;}
+.st-cell{padding:18px 16px;text-align:center;border-right:1px solid var(--rule);}
+.st-cell:last-child{border-right:none;}
+.st-val{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;line-height:1;color:var(--teal-dk);}
+.st-label{font-size:.65rem;font-weight:700;color:var(--dark-gray);margin-top:4px;line-height:1.3;}
+.st-note{font-size:.62rem;color:var(--mid-gray);margin-top:3px;font-style:italic;}
+@media(max-width:600px){.stat-trio{grid-template-columns:1fr;}.st-cell{border-right:none;border-bottom:1px solid var(--rule);}}
+
+/* Chart containers */
+.chart-wrap{position:relative;height:280px;margin:4px 0 6px;}
+.chart-wrap-sm{position:relative;height:220px;margin:4px 0 6px;}
+.src{font-size:.63rem;color:#bbb;margin-top:6px;font-style:italic;}
+
+/* Section divider */
+.sec-divider{margin:48px 0 0;border:none;border-top:2px solid var(--rule);}
+
+/* Footer */
+footer{background:var(--teal-dk);border-top:3px solid var(--amber);padding:32px 28px;}
+.fi{max-width:var(--section-w);margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;}
+.ft{font-size:.8rem;color:rgba(255,255,255,.75);line-height:1.7;}
+.ft strong{color:#fff;}
+.ft a{color:var(--amber-lt);}
+
+/* Key finding highlight */
+.key-finding{background:var(--teal-dk);color:#fff;border-radius:5px;padding:18px 22px;margin:16px 0;}
+.kf-label{font-size:.57rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--amber-lt);margin-bottom:6px;}
+.kf-body{font-size:.9rem;line-height:1.65;}
+.kf-body strong{color:var(--amber-lt);}
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <div class="mi">
+    <a class="brand" href="#">
+      <div class="bm"><svg viewBox="0 0 34 30" fill="none"><path d="M3 22 L11 8 L16.5 15.5 L21 6 L31 22 Z" fill="white" opacity=".9"/><line x1="1" y1="24" x2="33" y2="24" stroke="white" stroke-width="1" opacity=".55"/><path d="M5 26.5 Q10 25 16 26.5 Q22 28 28 26.5" stroke="white" stroke-width=".8" fill="none" opacity=".35"/></svg></div>
+      <div><div class="bname">Chuckanut Health Foundation</div><div class="bsub">Whatcom County Health &amp; Justice Data</div></div>
+    </a>
+    <nav class="nav-links">
+      <a class="nav-link" href="#s1">Background</a>
+      <a class="nav-link" href="#s2">Bookings</a>
+      <a class="nav-link" href="#s3">Length of Stay</a>
+      <a class="nav-link" href="#s4">Population</a>
+      <a class="nav-link" href="#s5">Forecast</a>
+      <a class="nav-link" href="#s6">Diversion</a>
+      <a class="nav-link" href="#s7">Conclusions</a>
+      <a class="nav-link" href="#s8">Our Ask</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hi">
+    <div class="eye">Chuckanut Health Foundation &nbsp;·&nbsp; April 2026</div>
+    <h1>Reading the Jail Forecast.<br><em>What it says. What it doesn't. What it means.</em></h1>
+    <p class="hero-deck">Whatcom County's <a href="https://whatcom.legistar.com/View.ashx?M=F&ID=15385806&GUID=865D24BC-6B05-4EFF-8901-7787E911FE61" target="_blank" style="color:var(--amber-lt);text-decoration:underline;">Whatcom County Jail Population Forecast Analysis</a>, prepared by Pasquo Planners (March 2026), will shape a $200M+ facility decision on April 28, 2026. This dashboard reads that report section by section: explaining what it says in plain language, placing it alongside our independent analysis of local booking data, and connecting it to the community commitments voters already approved.</p>
+    <div class="hero-stats">
+      <div class="hs"><div class="hn">4,743</div><div class="hl">2025 jail bookings</div></div>
+      <div class="hs"><div class="hn">13.0</div><div class="hl">avg daily bookings</div></div>
+      <div class="hs"><div class="hn">2 days</div><div class="hl">Median stay, 2025</div></div>
+      <div class="hs"><div class="hn">458–699</div><div class="hl">Bed need range (2050)</div></div>
+      <div class="hs"><div class="hn">Apr 28</div><div class="hl">Council decision</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW TO USE -->
+<div class="how-to">
+  <div class="how-inner">
+    <div class="how-title">How to read this</div>
+    <div class="how-legend">
+      <div class="hl-item"><div class="hl-dot ld-pasquo"></div>What Pasquo says</div>
+      <div class="hl-item"><div class="hl-dot ld-chf"></div>CHF analysis &amp; questions</div>
+      <div class="hl-item"><div class="hl-dot ld-data"></div>Our local data</div>
+      <div class="hl-item"><div class="hl-dot ld-ord"></div>Ordinance &amp; community commitments</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOC -->
+<div class="toc-bar">
+  <div class="toc-inner">
+    <span class="toc-label">Jump to:</span>
+    <a class="toc-btn" href="#s1">1. Background</a>
+    <a class="toc-btn" href="#s2">2. Booking Trends</a>
+    <a class="toc-btn" href="#s3">3. Length of Stay</a>
+    <a class="toc-btn" href="#s4">4. Who Is in the Jail</a>
+    <a class="toc-btn" href="#s5">5. The Forecast</a>
+    <a class="toc-btn" href="#s6">6. Diversion</a>
+    <a class="toc-btn" href="#s7">7. Conclusions</a>
+    <a class="toc-btn" href="#s8">8. Our Ask</a>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 1: BACKGROUND
+═══════════════════════════════════════════════════════ -->
+<a class="section-anchor" id="s1"></a>
+<section class="section">
+  <div class="section-header">
+    <div class="section-num">01</div>
+    <div class="section-title-block">
+      <div class="section-eyebrow">Report Context</div>
+      <div class="section-title">Background: What This Report Is and Why It Was Commissioned</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="pasquo-says">
+        <div class="ps-label">What Pasquo Says</div>
+        <div class="ps-body">Pasquo Planners was contracted by Whatcom County to produce a jail population forecast to inform the sizing of a new jail facility. The report analyzes historical booking trends, average length of stay, and population characteristics from 2015 through 2025, and projects jail bed need out to 2050 under several scenarios.<br><br>The report is explicitly a planning tool, not a design document. Its purpose is to answer one question: <strong>how many beds might Whatcom County need in its new jail?</strong></div>
+      </div>
+      <div class="ord-callout">
+        <div class="oc-label">Community Commitment: Ordinance 2023-039</div>
+        <div class="oc-body">The jail planning process is governed by Ordinance 2023-039, passed by the Whatcom County Council in 2023 and approved by voters through a 0.2% public safety sales tax that November. The ordinance commits Whatcom County to a <strong>whole-system approach</strong>: a new jail facility alongside investment in behavioral health, diversion, housing, and reentry. The forecast was commissioned to size the facility component of that whole system.</div>
+      </div>
+    </div>
+    <div>
+      <div class="chf-analysis">
+        <div class="ca-label">CHF Context</div>
+        <div class="ca-body">Chuckanut Health Foundation is a Whatcom County-focused health foundation, formed through the proceeds of the sale of St. Luke's Hospital in the 1980s. Our mission is upstream community health investment across the county. Our executive director serves as co-chair of the Incarceration Prevention and Reduction Task Force (IPRTF) as a citizen representative. We arrived at criminal justice work by following the data on what incarceration costs downstream: in health outcomes, in family stability, in community resources.<br><br>This dashboard reads the Pasquo report as a community stakeholder who has independently analyzed the same publicly available booking data, reviewed the Vera Institute (2017) and WSU (2023) reports on Whatcom County's jail, and spent twelve years watching how this community makes decisions about justice investment.<br><br><strong>We support building a new jail.</strong> We are asking that it be sized correctly, designed for the population it actually serves, and built alongside the upstream investments voters approved.</div>
+      </div>
+      <div class="question-panel">
+        <div class="qp-label">The Thread Running Through This Companion Analysis</div>
+        <div class="qp-body"><strong>The Whatcom County Jail Population Forecast Analysis (Pasquo Planners, March 2026) was designed to answer how many beds we need if nothing changes.</strong> <strong>The Justice Project Implementation Plan was designed to change everything.</strong> This companion analysis brings local data, prior county-commissioned research, and community commitments alongside the forecast, so readers can understand both what the report says and what our community's own investments add to the picture.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="sec-divider">
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 2: BOOKING TRENDS
+═══════════════════════════════════════════════════════ -->
+<a class="section-anchor" id="s2"></a>
+<section class="section">
+  <div class="section-header">
+    <div class="section-num">02</div>
+    <div class="section-title-block">
+      <div class="section-eyebrow">Pasquo Section 3</div>
+      <div class="section-title">Booking Trends: Crime Is Down, Bookings Are Up</div>
+    </div>
+  </div>
+
+  <div class="key-finding">
+    <div class="kf-label">The most important finding in this entire report</div>
+    <div class="kf-body">Whatcom County's jail bookings have increased significantly since 2021, rising from roughly 9 per day to 13 per day in 2025. But during the same period, <strong>reported crimes fell 11% in Bellingham and 19% in the Sheriff's coverage area</strong> (2024 NIBRS). Bookings and crime are not the same thing, and understanding why they diverged is essential before sizing a facility to the booking trend.</div>
+  </div>
+
+  <div class="stat-trio" style="margin-top:20px;">
+    <div class="st-cell"><div class="st-val">4,743</div><div class="st-label">2025 jail bookings</div><div class="st-note">Up from 3,695 in 2023</div></div>
+    <div class="st-cell"><div class="st-val">-11%</div><div class="st-label">BPD reported offenses</div><div class="st-note">2023→2024, NIBRS data</div></div>
+    <div class="st-cell"><div class="st-val">-19%</div><div class="st-label">WCSO reported offenses</div><div class="st-note">2023→2024, NIBRS data</div></div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-tag tag-data">Local Booking Data 2023–2025</div>
+      <div class="card-title">Monthly Jail Bookings</div>
+      <div class="chart-wrap"><canvas id="monthlyBookings"></canvas></div>
+      <p class="src">Source: WCSO public booking data, CHF analysis. EHD bookings excluded. Deduplicated by booking number.</p>
+    </div>
+    <div class="card">
+      <div class="card-tag tag-data">Booking Category Shift</div>
+      <div class="card-title">What's Driving the Increase?</div>
+      <div class="chart-wrap"><canvas id="categoryShift"></canvas></div>
+      <p class="src">Source: WCSO booking data 2023 vs 2025. CHF charge categorization.</p>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="pasquo-says">
+        <div class="ps-label">What Pasquo Says</div>
+        <div class="ps-body">The report documents that bookings rose sharply after 2021, driven by increases in pretrial admissions, drug offenses, and offenses against the administration of government (which includes FTA warrants). The report groups charge categories by seriousness and shows felony charges outrank misdemeanors in the population, which it presents as evidence that the jail is appropriately holding serious offenders.<br><br><div class="ps-quote">"A number of lower-level offenses that used to result in jail detention are now dealt with in other ways."</div>The report's primary focus is on booking volume trends and population characteristics within the jail.</div>
+      </div>
+    </div>
+    <div>
+      <div class="chf-analysis">
+        <div class="ca-label">What Local Data Adds: Three Policy-Driven Booking Categories</div>
+        <div class="ca-body">CHF's independent analysis of the WCSO booking data, drawing on the same publicly available CSV files the county publishes, identifies three categories that help explain the booking surge. Consultants working primarily with jail administrative data may not have had full visibility into the policy context driving these trends:<br><br><strong>1. DOC Detainers:</strong> Up from 33 bookings in 2023 to 239 in 2025 (+624%). These are people recalled under changed Washington State Department of Corrections supervision policy, not new crimes in the community.<br><br><strong>2. FTA/Warrant bookings:</strong> 1,218 bookings in 2025 (25.7% of all bookings), substantially reflecting accumulated pandemic-era warrant backlog that is still working through the system.<br><br><strong>3. Drug possession post-SB 5536:</strong> Up from 3 bookings in 2023 to 193 in 2025, reflecting a state legislative reclassification that took effect in 2024.<br><br>Understanding the policy origins of these trends helps the community think about which investments are most likely to affect future booking volume.</div>
+      </div>
+      <div class="data-callout">
+        <div class="dc-label">Additional Context: Crime Rate Trends</div>
+        <div class="dc-body">The WSU 2023 Progress Report, commissioned by the county, documented a 27% decline in Whatcom County's overall crime rate from 2015 to 2022. The 2024 NIBRS data (the FBI's crime reporting system) shows that trend continued, with reported offenses declining 11% in Bellingham and 19% in the Sheriff's area. This community research context helps inform how the booking trend is interpreted and what facility sizing assumptions are most appropriate.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:4px;">
+    <div class="card-tag tag-data">2025 Bookings by Category</div>
+    <div class="card-title">Who Is Being Booked, and by Whom</div>
+    <div class="two-col" style="margin-bottom:0;">
+      <div>
+        <div class="chart-wrap" style="height:380px;"><canvas id="categoryPie"></canvas></div>
+        <p class="src">Source: WCSO booking data 2025, CHF analysis. True "other/uncategorized" = 0.7% of bookings.</p>
+      </div>
+      <div>
+        <div class="chart-wrap-sm"><canvas id="agencyBar"></canvas></div>
+        <p class="src">2025 bookings by arresting agency. Bellingham PD accounts for 45.7% of all bookings.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ASSAULT AND DV CALLOUTS -->
+  <div class="two-col" style="margin-top:12px;">
+
+    <div class="data-callout" style="margin-bottom:0;">
+      <div class="dc-label">Inside the Assault bucket (15.2%: 723 bookings)</div>
+      <div class="dc-body">
+        <strong>Assault 4th degree dominates</strong>: 386 bookings, or 53% of all assault bookings. Assault 4th is typically misdemeanor-level: pushing, shoving, minor physical altercation. Assault 2nd (102 bookings) is a felony. Assault 1st (7 bookings) is the most serious.<br><br>
+        <strong>DV is partially inside this bucket.</strong> 28 bookings within the assault category are explicitly flagged as domestic violence (ASSAULT AND BATTERY 3RD DV, ASSAULT 4TH DV PREVIOUS CONVICTION). The remainder of DV-related bookings appear in the DV/Protection Order bucket, but as a different kind of offense entirely (see below).<br><br>
+        <strong>Also in this bucket:</strong> assault of law enforcement officers (Assault 3rd/LE Officer: 6 bookings), assault of health caregivers (3 bookings), assault of a child (4 bookings), and vehicular assault (2 bookings). The bucket contains a wide range of severity: from minor physical contact to serious felony assault.
+      </div>
+    </div>
+
+    <div class="data-callout" style="margin-bottom:0;">
+      <div class="dc-label">Inside the DV/Protection Order bucket (6.9%: 327 bookings)</div>
+      <div class="dc-body">
+        The top charges are VIOL DV PROT ORDER (110 bookings), VIOL NO CONTACT ORDER/DV (65), VIOL NO CONTACT ORDER (48), and VIOL PROTECTION ORDER (38). These bookings represent people who violated court orders issued to protect domestic violence victims and others who have experienced harm.<br><br>
+        Protection orders exist because victims needed them. Every booking in this category represents a victim who sought legal protection and whose safety was important enough that a judge issued an order. These cases deserve to be taken seriously at every step.<br><br>
+        <strong>A combined picture:</strong> When you add the DV-flagged assault bookings (28) to the DV/Protection Order bucket (327), the total DV-adjacent jail contact in 2025 is approximately <strong>355 bookings (7.5% of all bookings)</strong>. Every one of those represents a person who was harmed, a family affected, and a community safety need that deserves a full response, in the jail and through the victim services and intervention programs the Implementation Plan supports.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PASQUO ALIGNMENT CHART -->
+  <div class="card" style="margin-top:12px;">
+    <div class="card-tag tag-pasquo">Pasquo Framework Alignment</div>
+    <div class="card-title">How Our Booking Data Maps to the Report's Categories</div>
+    <div class="dc-body" style="margin-bottom:12px; font-size:.84rem; color:var(--dark-gray);">
+      The Pasquo report groups charges by broad category when analyzing who is in the jail and which charges drive ADP. Here is how our 2025 booking data maps to those same categories, so you can connect what you see in the pie chart above to the language the forecast uses.
+    </div>
+    <div class="chart-wrap" style="height:300px;"><canvas id="pasquoAlign"></canvas></div>
+    <p class="src">CHF mapping of 2025 WCSO booking data to Pasquo report charge categories. n=4,743 unique bookings.</p>
+    <div style="margin-top:14px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+      <div style="background:rgba(108,138,139,.06);border-left:3px solid var(--teal);padding:10px 12px;border-radius:0 4px 4px 0;">
+        <div style="font-size:.58rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-dk);margin-bottom:4px;">Offenses vs. People: 1,279 bookings</div>
+        <div style="font-size:.78rem;color:var(--dark-gray);line-height:1.6;">Assault 4th/2nd/1st, DV protection order violations, no-contact order violations, harassment, stalking, sex offenses, child offenses, homicide/manslaughter, kidnapping, reckless endangerment</div>
+      </div>
+      <div style="background:rgba(209,150,60,.06);border-left:3px solid var(--amber);padding:10px 12px;border-radius:0 4px 4px 0;">
+        <div style="font-size:.58rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8a5a10;margin-bottom:4px;">Offenses vs. Govt/Admin: 1,172 bookings</div>
+        <div style="font-size:.78rem;color:var(--dark-gray);line-height:1.6;">DOC detainers, DWLS (all degrees), FTA/warrant bookings, fugitive from justice, probation/parole violations, obstruction, false statements, contempt of court, license/registration violations</div>
+      </div>
+      <div style="background:rgba(150,168,33,.06);border-left:3px solid var(--olive);padding:10px 12px;border-radius:0 4px 4px 0;">
+        <div style="font-size:.58rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--olive-dk);margin-bottom:4px;">Theft/Fraud/Burglary: 527 bookings</div>
+        <div style="font-size:.78rem;color:var(--dark-gray);line-height:1.6;">Burglary 1st/2nd, theft all degrees, malicious mischief, possession of stolen vehicle or property, vehicle prowl, criminal impersonation</div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<hr class="sec-divider">
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 3: LENGTH OF STAY
+═══════════════════════════════════════════════════════ -->
+<a class="section-anchor" id="s3"></a>
+<section class="section">
+  <div class="section-header">
+    <div class="section-num">03</div>
+    <div class="section-title-block">
+      <div class="section-eyebrow">Pasquo Section 4</div>
+      <div class="section-title">Length of Stay: The Variable That Controls Everything</div>
+    </div>
+  </div>
+
+  <div class="key-finding">
+    <div class="kf-label">Why this section matters more than any other</div>
+    <div class="kf-body">The number of beds needed depends on two things: how many people are booked, and how long they stay. The Pasquo report shows that one new Superior Court judgeship reduced average length of stay enough to keep <strong>80 fewer people in jail every day in 2025.</strong> Length of stay is not a fixed characteristic of the population: it is a policy variable driven by court speed, bail practices, and pretrial services. Every investment in those areas reduces the facility size needed.</div>
+  </div>
+
+  <div class="stat-trio" style="margin-top:20px;">
+    <div class="st-cell"><div class="st-val">2 days</div><div class="st-label">Median length of stay, 2025</div><div class="st-note">Most people leave Day 1 or Day 2</div></div>
+    <div class="st-cell"><div class="st-val">23.9 days</div><div class="st-label">Mean ALOS, 2025</div><div class="st-note">Down from 29.3 days in 2024</div></div>
+    <div class="st-cell"><div class="st-val">80 people</div><div class="st-label">Fewer in jail per day</div><div class="st-note">From ALOS reduction alone, 2024→2025</div></div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="pasquo-says">
+        <div class="ps-label">What Pasquo Says</div>
+        <div class="ps-body">The report documents that average length of stay peaked at 31.5 days in 2022 and fell to 23.9 days in 2025. It explicitly connects this decline to improved court processing, including the addition of a Superior Court judgeship, and states:<br><br><div class="ps-quote">"If the jail's ALOS in 2025 was what it was in 2024, the ADP would be about 80 people higher."</div><div class="ps-quote">"Managing ALOS into the future is critically important for Whatcom County."</div>The report also shows that the median stay is 2 days. Most bookings are very short, and the long average is driven by a smaller population with extended stays.</div>
+      </div>
+      <div class="card">
+        <div class="card-tag tag-data">ALOS Sensitivity (Pasquo Figure 25)</div>
+        <div class="card-title">How ALOS Determines Bed Need</div>
+        <div class="chart-wrap"><canvas id="alosChart"></canvas></div>
+        <p class="src">Based on Pasquo Figure 25 sensitivity analysis. ALOS of 19 days = 458 beds. ALOS of 29 days = 699 beds.</p>
+      </div>
+    </div>
+    <div>
+      <div class="chf-analysis">
+        <div class="ca-label">What Prior County Research Adds: ALOS as a Policy Variable</div>
+        <div class="ca-body">The Vera Institute's 2017 Whatcom County report, commissioned by the county and the IPRTF, found that courts were not meeting state and national case processing standards before the pandemic. The WSU 2023 Progress Report confirmed that pretrial ALOS for burglary doubled and warrant cases nearly doubled between 2015–17 and 2021–23.<br><br>This body of locally-commissioned research establishes that average length of stay is substantially determined by: bail policy, court processing speed, pretrial services availability, and diversion program capacity. All of these are things the county controls directly, and all are funded or fundable under the Implementation Plan.<br><br>The practical implication: each investment in court capacity, pretrial services, or diversion is also an investment in right-sizing the facility. The Pasquo report documents this connection powerfully with the judgeship example. Our community's prior research adds the historical context for why that connection exists.</div>
+      </div>
+      <div class="ord-callout">
+        <div class="oc-label">Implementation Plan Commitment</div>
+        <div class="oc-body">The Justice Project Implementation Plan (June 2023) explicitly commits to: expanded court capacity, expanded pretrial services, case management for court appearances, and reductions in pretrial length of stay. These are funded commitments that, as the Pasquo report itself notes, are likely to affect future ALOS, and therefore future bed need.</div>
+      </div>
+      <div class="question-panel">
+        <div class="qp-label">An Opportunity Worth Exploring</div>
+        <div class="qp-body">The forecast projects ALOS increasing slightly by 2050, while court dispositions are currently outpacing filings for the first time in years. Modeling what continued court investment would produce in ALOS terms, using the same sensitivity framework Pasquo provides in Figure 25, would give the community a more complete picture of what the Implementation Plan investments are worth in beds.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="sec-divider">
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 4: WHO IS IN THE JAIL
+═══════════════════════════════════════════════════════ -->
+<a class="section-anchor" id="s4"></a>
+<section class="section">
+  <div class="section-header">
+    <div class="section-num">04</div>
+    <div class="section-title-block">
+      <div class="section-eyebrow">Pasquo Sections 5–6</div>
+      <div class="section-title">Who Is in the Jail: The Population the Facility Must Be Designed For</div>
+    </div>
+  </div>
+
+  <div class="key-finding">
+    <div class="kf-label">What the population data tells us about design</div>
+    <div class="kf-body">71% of the jail population has a mental health issue. 65% are minimum security. 4.5% are maximum security. This population profile, documented by the Pasquo report itself, points to a facility that needs robust clinical infrastructure: treatment rooms, medication management, observation capacity, and connection to the Behavioral Health Care Center next door. <strong>These spaces serve the dominant population and are the foundation of good outcomes.</strong></div>
+  </div>
+
+  <div class="stat-trio" style="margin-top:20px;">
+    <div class="st-cell"><div class="st-val">71%</div><div class="st-label">With a mental health issue</div><div class="st-note">Reconstructed from paper rosters. JMS behavioral health flags are unreliable</div></div>
+    <div class="st-cell"><div class="st-val">65.1%</div><div class="st-label">Minimum security, 2025</div><div class="st-note">Up from 58.4% in 2022</div></div>
+    <div class="st-cell"><div class="st-val">4.5%</div><div class="st-label">Maximum security, 2025</div><div class="st-note">Down from 7.7% in 2021</div></div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="pasquo-says">
+        <div class="ps-label">What Pasquo Says</div>
+        <div class="ps-body">The report documents the jail population's security classification breakdown, behavioral health characteristics, and demographic composition. Key findings:<br><br>
+        • 71% of average daily population has a mental health issue; 45% have serious mental illness<br>
+        • The behavioral health data was <strong>reconstructed from paper rosters</strong> because the jail management system's BH flags are unreliable<br>
+        • The population is aging: the 40s cohort now exceeds the 20s cohort<br>
+        • The special housing population averages 333 people weekly<br><br>
+        The report calls improving behavioral health data infrastructure its <strong>single most important recommendation.</strong></div>
+      </div>
+      <div class="card">
+        <div class="card-tag tag-data">Security Classification Trend</div>
+        <div class="card-title">The Population Is Predominantly Low-Security</div>
+        <div class="chart-wrap"><canvas id="securityChart"></canvas></div>
+        <p class="src">Source: Pasquo Report Table 6, 2025 data. Minimum security = lowest risk, highest share of population.</p>
+      </div>
+    </div>
+    <div>
+      <div class="chf-analysis">
+        <div class="ca-label">What This Population Profile Suggests for Design</div>
+        <div class="ca-body">The classification and behavioral health data point to specific design priorities worth carrying into the programming and design phase:<br><br><strong>The behavioral health population (71%) benefits most from:</strong> observation glazing, medication rooms, quiet therapeutic spaces, step-down capacity between levels of care, and clinical staff with connections to community providers.<br><br><strong>The minimum security majority (65%) benefits most from:</strong> programming space, connection to community services, and housing arrangements that support reintegration planning during incarceration.<br><br><strong>The aging population benefits most from:</strong> higher medical capacity, ADA compliance throughout, and chronic condition management infrastructure.<br><br>An important planning note: as diversion programs reach full scale, the population that remains in jail will tend to be more clinically complex and longer-stay. Design that anticipates this shift will serve the community better over the facility's lifetime.</div>
+      </div>
+      <div class="data-callout">
+        <div class="dc-label">On Behavioral Health Data Infrastructure</div>
+        <div class="dc-body">The Pasquo report identifies improving behavioral health data infrastructure as its single most important recommendation, noting that the 71% behavioral health figure was reconstructed from paper rosters because the jail management system's flags are unreliable. Investing in clinical data systems in parallel with facility design would allow the design team to make more precise programming decisions and would give the community the ability to measure outcomes over time.</div>
+      </div>
+      <div class="question-panel">
+        <div class="qp-label">A Design Consideration Worth Raising Early</div>
+        <div class="qp-body">As diversion investments reduce the minimum-security population, the remaining population may become relatively more clinically complex. Design that builds in flexibility: the ability to convert housing space to clinical use as the population mix evolves, would protect the community's investment over the full life of the facility.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="sec-divider">
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 5: THE FORECAST
+═══════════════════════════════════════════════════════ -->
+<a class="section-anchor" id="s5"></a>
+<section class="section">
+  <div class="section-header">
+    <div class="section-num">05</div>
+    <div class="section-title-block">
+      <div class="section-eyebrow">Pasquo Section 7</div>
+      <div class="section-title">The Forecast: 458 to 699 Beds: Both Numbers Are in the Same Report</div>
+    </div>
+  </div>
+
+  <div class="key-finding">
+    <div class="kf-label">What the report actually says about its own forecast</div>
+    <div class="kf-body"><em>"The primary forecast is only one potential outcome amid a myriad of possible outcomes for Whatcom County. Of much more importance is this one simple fact: the table above represents the bed need if <strong>nothing changes in the system.</strong> It is unrealistic to pretend that nothing will change in criminal justice policy in Whatcom County during the next quarter century."</em><br><br>-- Pasquo Planners Jail Population Forecast Analysis, March 2026, p. 24</div>
+  </div>
+
+  <div class="two-col" style="margin-top:20px;">
+    <div class="card">
+      <div class="card-tag tag-data">Bed Need Range (Pasquo Figure 25)</div>
+      <div class="card-title">ALOS Drives the Entire Range</div>
+      <div class="chart-wrap"><canvas id="bedRange"></canvas></div>
+      <p class="src">Pasquo Figure 25: bed need at 2050 as a function of ALOS. Every variable that determines ALOS is within county control.</p>
+    </div>
+    <div>
+      <div class="pasquo-says">
+        <div class="ps-label">What Pasquo Says</div>
+        <div class="ps-body">The primary forecast projects a 2040 bed need of approximately 520 and a 2050 need of approximately 604, under the assumption that nothing changes in the criminal justice system. (Note: 2030 is only four years away. A facility sized to 2030 need would likely require immediate expansion planning. 2040 is a more meaningful planning horizon.)<br><br>The report also provides a sensitivity analysis showing that if ALOS is 19 days, the 2050 bed need is 458. If ALOS is 29 days, it is 699. The difference (241 beds) depends entirely on court processing speed and system investment.<br><br>The report explicitly notes that expanded facility capacity may increase bookings (induced demand), and recommends:<br><br><div class="ps-quote">"It would be prudent to set in place a plan to manage jail utilization before such a facility opens."</div></div>
+      </div>
+      <div class="chf-analysis">
+        <div class="ca-label">What Our Community's Investments Add to This Picture</div>
+        <div class="ca-body">The primary forecast was designed to show what bed need looks like without system change, and the report itself is explicit that this is not the expected outcome. The Justice Project Implementation Plan represents the county's commitment to system change.<br><br>The judgeship example in the report is the clearest demonstration of what investment produces: one court addition reduced the daily jail population by 80 people in 2025. The Implementation Plan funds court capacity, pretrial services, diversion programs, and the Behavioral Health Care Center, each of which affects ALOS and therefore bed need.<br><br>Modeling the 2040 bed need with Implementation Plan investments at full scale would give the community a more complete picture for the facility sizing decision.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="ord-callout">
+        <div class="oc-label">The Expansion Trigger Already Exists</div>
+        <div class="oc-body">Ordinance 2023-039, Sections 5.1(c) and 9.4, already contains an expansion trigger: when the facility reaches 85% capacity for 8 of 12 months, an expansion process is triggered. Building right-sized does not mean building permanently small. It means building for the system we are investing in, with a clear mechanism to add capacity if demand exceeds projections.</div>
+      </div>
+    </div>
+    <div>
+      <div class="question-panel">
+        <div class="qp-label">A Shared Community Interest in Durable Commitments</div>
+        <div class="qp-body">Those who want a larger facility share a concern with those who want robust upstream investment: political will and revenue projections can both change over time. Building both the expansion trigger and the behavioral health investment floor into binding ILA language rather than aspirational goals, is a way to protect both commitments for the community that comes after this one.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="sec-divider">
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 6: DIVERSION
+═══════════════════════════════════════════════════════ -->
+<a class="section-anchor" id="s6"></a>
+<section class="section">
+  <div class="section-header">
+    <div class="section-num">06</div>
+    <div class="section-title-block">
+      <div class="section-eyebrow">Pasquo + BCC Report</div>
+      <div class="section-title">Diversion: The Analysis That Isn't Complete Yet</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="pasquo-says">
+        <div class="ps-label">What Pasquo Says</div>
+        <div class="ps-body">The report estimates that diverting 50% of eligible non-violent misdemeanants would reduce ADP by approximately 16, and a 70% diversion rate would reduce it by approximately 22. The BCC report (April 2026) adds that the Co-Occurring Disorders facility could reduce ADP by an additional ~22 through prosecutorial diversion.<br><br>Critically, the BCC report notes that a prosecutorial diversion analysis, <strong>Attachment B</strong>, was still being completed at time of publication. That analysis is the most complete picture of what diversion investment could accomplish. It has not yet been published.</div>
+      </div>
+      <div class="card">
+        <div class="card-tag tag-data">Programs Already Funded: Diversion Capacity</div>
+        <div class="card-title">What's Already Working in Whatcom County</div>
+        <div class="chart-wrap-sm"><canvas id="diversionChart"></canvas></div>
+        <p class="src">Program capacity from WSU Progress Report 2023 and BCC Final Report April 2026.</p>
+      </div>
+    </div>
+    <div>
+      <div class="chf-analysis">
+        <div class="ca-label">What a Cumulative Analysis Would Add</div>
+        <div class="ca-body">The Pasquo and BCC estimates are each calculated individually against a static baseline, which is appropriate for their scope. An additional analysis that models what happens when all Implementation Plan investments operate simultaneously would give the community and the design team a more complete demand-side picture.<br><br>The Behavioral Health Care Center's Attachment B, a prosecutorial diversion analysis underway at time of publication, will add meaningfully to this picture when it is available. Together, LEAD, Recovery Court, the CRC, prosecutorial diversion, pretrial services, and court capacity investment represent the county's best tools for right-sizing demand alongside the facility.</div>
+      </div>
+      <div class="data-callout">
+        <div class="dc-label">What Local Booking Data Shows About Diversion Opportunities</div>
+        <div class="dc-body">From our analysis of 2025 WCSO booking data, several categories point to where diversion programs are already making a difference, and where expanded capacity could do more:<br><br>
+        • <strong>DUI: 1,029 bookings</strong> (21.7%): 89% release within 24 hours. The Crisis Relief Center's sobering function, once operational, offers an alternative pathway for eligible first-time and low-risk bookings.<br>
+        • <strong>Drug possession: 303+ bookings</strong>: substantially increased since 2023 following state legislative changes. LEAD handoff at booking is an existing, funded pathway.<br>
+        • <strong>DWLS/License: 554 bookings</strong> (11.7%): often connected to poverty and inability to pay fines. Diversion and citation pathways are appropriate.<br>
+        • <strong>FTA/Warrant: 1,172+ bookings</strong>: court reminder systems reduce FTA rates 20–30% at minimal cost and are an evidence-based, low-barrier intervention.</div>
+      </div>
+      <div class="ord-callout">
+        <div class="oc-label">Programs Already Committed and Operating</div>
+        <div class="oc-body">Ordinance 2023-039 names as existing county investments: LEAD, GRACE, ART, Mental Health Court, Recovery Court, pretrial services, City Gate re-entry housing, and the Crisis Relief Center. These programs were part of the whole-system promise voters approved. At full scale, their combined ADP impact is estimated at approximately 80–100 beds, a number worth incorporating into any scenario planning discussion.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="sec-divider">
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 7: CONCLUSIONS
+═══════════════════════════════════════════════════════ -->
+<a class="section-anchor" id="s7"></a>
+<section class="section">
+  <div class="section-header">
+    <div class="section-num">07</div>
+    <div class="section-title-block">
+      <div class="section-eyebrow">Pasquo Conclusions</div>
+      <div class="section-title">What the Report Concludes, and What It Invites the Community to Consider</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="pasquo-says">
+        <div class="ps-label">What Pasquo's Conclusions Say</div>
+        <div class="ps-body">The Conclusions section of the Pasquo report contains several candid statements worth reading carefully:<br><br>
+        <div class="ps-quote">"The primary forecast represents the bed need if nothing changes in the system. It is unrealistic to pretend that nothing will change."</div>
+        <div class="ps-quote">"Managing ALOS into the future is critically important for Whatcom County."</div>
+        <div class="ps-quote">"It would be prudent to set in place a plan to manage jail utilization before such a facility opens."</div>
+        <div class="ps-quote">"Criminal justice decisions are made, consciously or not, within the context of limited jail bed capacity", and expanded capacity will likely increase bookings.</div>
+        The report's margin of error is ±10% by 2050. At the primary 604-bed projection, that is a range of approximately 544–664 beds.</div>
+      </div>
+    </div>
+    <div>
+      <div class="chf-analysis">
+        <div class="ca-label">What the Community Can Build On from These Conclusions</div>
+        <div class="ca-body">The Pasquo report's own conclusions invite several next steps that align well with the community's goals. The utilization management plan recommendation is particularly actionable: developing that plan in parallel with facility design would help ensure the facility operates at its intended scale and that the community has a framework for monitoring whether investments are producing the outcomes voters expected.<br><br>The report's acknowledgment that expanded capacity may increase bookings is also worth building into the planning process. Community conversations about what the facility should and shouldn't be used for, as part of a utilization management framework, can help prevent that dynamic and protect the upstream investment commitments at the same time.</div>
+      </div>
+      <div class="question-panel">
+        <div class="qp-label">Next Steps the Community Can Support</div>
+        <div class="qp-body">
+        1. <strong>Develop the jail utilization management plan</strong> that Pasquo recommends as a next step before the facility opens, ideally in parallel with facility programming and design discussions.<br><br>
+        2. <strong>Model the 2040 bed need with Implementation Plan investments at scale</strong>, giving the design team a demand-side picture that reflects the full system rather than the status quo.<br><br>
+        3. <strong>Encourage binding language in the ILA renegotiation</strong> that protects the behavioral health investment commitment alongside the facility commitment, so both sides of the whole-system promise are durable over time.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="sec-divider">
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 8: OUR ASK
+═══════════════════════════════════════════════════════ -->
+<a class="section-anchor" id="s8"></a>
+<section class="section">
+  <div class="section-header">
+    <div class="section-num">08</div>
+    <div class="section-title-block">
+      <div class="section-eyebrow">CHF Position</div>
+      <div class="section-title">What We Value and What the Community Can Support</div>
+    </div>
+  </div>
+
+  <div class="key-finding">
+    <div class="kf-label">We support building a new jail.</div>
+    <div class="kf-body">Whatcom County needs a new jail. The current facility is 42 years old and genuinely inadequate. Chuckanut Health Foundation supports building one. That is not in question.</div>
+  </div>
+
+  <div style="background:rgba(150,168,33,.07);border-left:4px solid var(--olive);border-radius:0 5px 5px 0;padding:18px 22px;margin:16px 0;">
+    <div style="font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--olive-dk);margin-bottom:8px;">Our community values</div>
+    <div style="font-size:.92rem;color:var(--near-black);line-height:1.72;">
+      Better public safety outcomes, <strong>especially for victims of crime.</strong> Repeat crime going down. People leaving the jail with a real chance at restoration and reintegration, and the support to become productive members of our community. Transparency, accountability, and doing what we told voters we would do. This companion analysis is offered in that spirit, to ensure the facility planning process is informed by the fullest possible picture of who is in the jail, what investments affect demand, and what our community committed to.
+    </div>
+  </div>
+
+  <div style="background:rgba(139,42,42,.07);border-left:4px solid var(--rose);border-radius:0 5px 5px 0;padding:18px 22px;margin:0 0 20px;">
+    <div style="font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--rose);margin-bottom:8px;">One risk the community should understand</div>
+    <div style="font-size:.9rem;color:var(--near-black);line-height:1.72;">
+      The 0.2% public safety sales tax voters approved in 2023 was sold as an investment in a whole system: behavioral health, diversion, housing, reentry, victim services, and yes, a new jail. The total revenue over the bond period is finite. <strong>If the jail facility and its operating costs consume the majority of that revenue, the upstream investments that right-size demand and serve victims may never be meaningfully funded.</strong><br><br>
+      This is not a hypothetical. Washington State spent $75,576 per person per year to incarcerate someone in 2024, an 84% increase since 2019. A 420-480 bed facility with a 71% behavioral health population is not a typical county jail. Reasonable benchmarks suggest annual operating costs of $19-26 million, on top of debt service on a $200+ million bond. The Behavioral Health Care Center's combined operating cost is estimated at $12.58 million annually and has additional state and federal funding streams available. The jail does not. With conservative projections of bond interest rates and construction cost escalation, meaningful behavioral health dollars may not flow at scale until roughly year 15 of the sales tax period.<br><br>
+      The County Council is currently being asked to commit to a budget cap of approximately $205 million for the jail and $20 million for the Behavioral Health Care Center. The construction team needs this cap as a fixed number to model different facility scenarios, including scenarios with different bed counts. That is an appropriate next step. What the community deserves alongside it: a full cost picture showing construction debt service, annual jail operations, behavioral health operating costs, and what remains for the diversion, housing, and reentry programs voters were promised. <strong>No public document has provided that analysis. It should exist before the budget cap is treated as a final answer.</strong>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:20px;">
+    <div class="card">
+      <div class="card-tag tag-ordinance">Recommendation 1</div>
+      <div class="card-title">Develop the jail utilization management plan as a design input</div>
+      <div class="card-body">Pasquo identifies this as a critical next step in planning. What is less obvious, and worth naming clearly, is that a utilization management plan is not just an operational document you hand staff on opening day. It is a design prerequisite. It determines how space will actually be used: which populations are housed where, what booking thresholds apply to which categories, how clinical and housing capacity is allocated when the census fluctuates. You cannot design the right number of observation rooms, medication spaces, or step-down beds without first knowing your utilization protocols. You cannot design appropriate intake throughput without knowing your booking restriction triggers. The plan also determines what staffing the facility requires, which in turn determines what it costs to operate annually. That analysis does not yet exist in the public record. <strong>Getting the utilization plan right shapes what gets built, what it costs to run, and whether it serves the population it was designed for.</strong></div>
+    </div>
+    <div class="card">
+      <div class="card-tag tag-ordinance">Recommendation 2</div>
+      <div class="card-title">Ask for a full staffing and operating cost analysis before the budget cap is treated as final</div>
+      <div class="card-body">No public document models what this facility will cost to operate annually, staffing, medical services, programming, administration. Washington spent $75,576 per person per year in state corrections in 2024, an 84% increase since 2019. County jails run lower, but a 420–480 bed facility with a 71% behavioral health population is not a typical county jail. At reasonable benchmarks, annual operating costs likely run $19–26M, roughly 1.5 to 2 times the combined BCC operating cost of $12.58M. Personnel alone represent 70% of that. The cities signing the ILA should know what ongoing operating costs they are agreeing to fund before they sign.</div>
+    </div>
+    <div class="card">
+      <div class="card-tag tag-ordinance">Recommendation 3</div>
+      <div class="card-title">Encourage binding investment language in the ILA renegotiation, for both commitments</div>
+      <div class="card-body">The ILA currently uses aspirational language for behavioral health investment. Given that conservative bond rate projections and construction cost escalation may push meaningful behavioral health dollars to roughly year 15 of the sales tax period, a binding floor with a defined consequence protects the whole-system promise voters approved. The expansion trigger already in Ordinance 2023-039 deserves the same treatment, both commitments should be durable, not dependent on who is in office in 2035.</div>
+    </div>
+    <div class="card">
+      <div class="card-tag tag-ordinance">Recommendation 4</div>
+      <div class="card-title">Ensure community subject matter experts are part of ILA renegotiations, that renegotiations are public, and memorialize FFAB's oversight scope for ongoing monitoring of commitments and investments</div>
+      <div class="card-body">The Finance and Facility Advisory Board exists precisely for this function. FFAB was established in Ordinance 2023-039 (Section 2), the voter-approved enabling ordinance for the public safety sales tax, and its composition and mandate were confirmed and expanded in the Interlocal Agreement (Section 3). Together these two governing documents charge FFAB with financial oversight of sales tax funds, monitoring spending, reporting annually to the County Council and IPRTF on financial performance, and participating in developing updated Implementation Plans every five years. Its composition includes the County Executive, one County Councilmember, the Sheriff, the Mayor of Bellingham, one Bellingham City Councilmember, one elected representative from remaining cities, two elected representatives from federally recognized tribes, the Bellingham Police Chief, the IPRTF/LJC chair(s), one individual with lived experience in the criminal justice system, and one representative of the behavioral health system. That is meaningful community accountability already built into the structure, grounded in both the ordinance voters approved and the intergovernmental agreement that operationalizes it.<br><br>What we are asking is that this scope be clearly memorialized as the ILA is renegotiated, that community subject matter experts with relevant policy and system knowledge are engaged in those renegotiation discussions, and that those renegotiations are conducted publicly. The decisions made in ILA renegotiation will shape what the community receives from this tax for 30 years. We will get better outcomes if the people closest to the system, and the people most affected by it, are at that table.</div>
+    </div>
+  </div>
+
+  <div style="background:var(--teal-dk);border-radius:6px;padding:32px 36px;margin-top:24px;">
+    <div style="font-size:.6rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--amber-lt);margin-bottom:14px;">What is possible</div>
+    <div style="font-family:'Playfair Display',serif;font-size:1.35rem;line-height:1.6;color:#fff;max-width:860px;font-style:italic;">"We are all about the upstream structural changes that need to happen so that things like jail beds can someday not be such a significant share of what we do as a society. That is the goal of this whole-system approach: a community where people are supported earlier, where crisis has somewhere better to go, where the conditions that lead people to harm themselves and others are addressed before they become a criminal justice problem. We are not there yet. But this decision, made carefully, could move us meaningfully closer."</div>
+    <div style="font-size:.8rem;color:rgba(255,255,255,.6);margin-top:16px;">Chuckanut Health Foundation &nbsp;·&nbsp; Whatcom County, WA &nbsp;·&nbsp; <a href="https://chuckanuthealthfoundation.org" style="color:var(--amber-lt);">chuckanuthealthfoundation.org</a> &nbsp;·&nbsp; April 2026</div>
+  </div>
+
+</div><!-- /wrap -->
+
+<div style="background:var(--cream);border-top:2px solid var(--rule);padding:32px 28px;">
+  <div style="max-width:var(--section-w);margin:0 auto;">
+    <div style="font-size:.62rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--teal-dk);margin-bottom:12px;">A note on methodology and transparency</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;">
+      <div style="font-size:.82rem;color:var(--dark-gray);line-height:1.72;">
+        <strong style="color:var(--near-black);">How this analysis was produced.</strong> Every chart and statistic in this dashboard is derived from source documents that are publicly available or have been commissioned and published by Whatcom County. The booking data comes from the WCSO public CSV files, deduplicated by booking number with EHD bookings excluded. The population figures come from the Pasquo report itself. Crime rate data comes from the FBI's 2024 NIBRS Washington State report. Diversion program data comes from the WSU 2023 Progress Report and the BCC Final Report. Ordinance language comes from Ordinance 2023-039 and the Justice Project Implementation Plan.<br><br>
+        All source documents are listed in the footer below with their dates. We encourage anyone reviewing this analysis to read the original reports alongside it.
+      </div>
+      <div style="font-size:.82rem;color:var(--dark-gray);line-height:1.72;">
+        <strong style="color:var(--near-black);">We welcome scrutiny, corrections, and questions.</strong> This analysis has been reviewed against primary sources throughout its development. Where we have made analytical judgments, such as charge categorization or operating cost benchmarks, we have documented our methodology and sourcing.<br><br>
+        If you see an error, have a question about a specific number, or believe a conclusion is not supported by the underlying data, we want to know. The goal of this work is not to advocate for a particular position, but to ensure that the community's conversation about this facility is grounded in the most accurate and complete picture available.<br><br>
+        <strong style="color:var(--near-black);">Contact:</strong> Heather Flaherty, Executive Director<br>
+        Chuckanut Health Foundation<br>
+        <a href="mailto:heather@chuckanuthealthfoundation.org" style="color:var(--teal-dk);">heather@chuckanuthealthfoundation.org</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="fi">
+    <div class="ft"><strong>Chuckanut Health Foundation</strong><br>A Whatcom County-focused health foundation, formed through the sale of St. Luke's Hospital · Bellingham, WA 98225<br><a href="https://chuckanuthealthfoundation.org">chuckanuthealthfoundation.org</a></div>
+    <div class="ft"><strong>Data sources</strong><br>WCSO Booking Data 2023–2025 (public) · Pasquo Planners Jail Population Forecast (March 2026)<br>WSU Progress Report (2023) · Vera Institute Whatcom County Report (2017) · NIBRS Crime in WA 2024<br>BCC Final Report STV/EP&amp;A (April 2026) · Ordinance 2023-039 &amp; Implementation Plan</div>
+    <div class="ft"><strong>Methodology</strong><br>Booking counts deduplicated by BookingNumber. EHD bookings excluded.<br>Charge categories follow Pasquo Table 4 framework. ADP = annual bookings ÷ 365.<br>Analysis by Chuckanut Health Foundation, April 2026.</div>
+  </div>
+</footer>
+
+<script>
+// ── CHF brand colors ──
+const TEAL    = '#6c8a8b';
+const TEAL_DK = '#4a6364';
+const TEAL_LT = '#d0dfe0';
+const OLIVE   = '#96a821';
+const OLIVE_DK= '#758246';
+const AMBER   = '#d1963c';
+const AMBER_LT= '#f0cfa0';
+const ROSE    = '#8b2a2a';
+const GRAY    = '#939598';
+const NEAR_BK = '#231f20';
+
+Chart.defaults.font.family = "'Nunito Sans', Helvetica, Arial, sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#58585a';
+
+// ── 1. MONTHLY BOOKINGS TREND ──
+new Chart(document.getElementById('monthlyBookings'), {
+  type: 'line',
+  data: {
+    labels: [
+      'Jan 23','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec',
+      'Jan 24','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec',
+      'Jan 25','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec 25'
+    ],
+    datasets: [{
+      label: '2023',
+      data: [287,243,314,293,336,316,309,294,317,337,299,350],
+      borderColor: TEAL_LT, backgroundColor: 'transparent',
+      borderWidth: 2, pointRadius: 2, tension: 0.3
+    },{
+      label: '2024',
+      data: [null,null,null,null,null,null,null,null,null,null,null,null,
+             290,290,363,323,326,357,358,341,310,296,317,323],
+      borderColor: TEAL, backgroundColor: 'transparent',
+      borderWidth: 2, pointRadius: 2, tension: 0.3
+    },{
+      label: '2025',
+      data: [null,null,null,null,null,null,null,null,null,null,null,null,
+             null,null,null,null,null,null,null,null,null,null,null,null,
+             372,426,436,455,451,369,391,410,375,346,367,345],
+      borderColor: AMBER, backgroundColor: 'transparent',
+      borderWidth: 2.5, pointRadius: 2, tension: 0.3
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top' }, tooltip: { mode: 'index' } },
+    scales: {
+      x: { ticks: { maxTicksLimit: 12 } },
+      y: { beginAtZero: false, title: { display: true, text: 'Monthly bookings' } }
+    }
+  }
+});
+
+// ── 2. CATEGORY SHIFT (grouped bar) ──
+new Chart(document.getElementById('categoryShift'), {
+  type: 'bar',
+  data: {
+    labels: ['DUI/Traffic','Assault','DWLS/License','FTA/Warrant','DOC Detainer','Drug Offense','Quality of Life'],
+    datasets: [{
+      label: '2023',
+      data: [857, 627, 228, 171, 33, 60, 44],
+      backgroundColor: TEAL_LT, borderRadius: 2
+    },{
+      label: '2025',
+      data: [1016, 654, 554, 249, 236, 178, 102],
+      backgroundColor: AMBER, borderRadius: 2
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top' } },
+    scales: {
+      x: { ticks: { maxRotation: 35 } },
+      y: { title: { display: true, text: 'Bookings' } }
+    }
+  }
+});
+
+// ── 3. CATEGORY PIE 2025, final clean breakdown with arc labels ──
+(function() {
+  const pieData = [
+    { label: 'DUI/Impaired Driving',       n: 1029, color: TEAL_DK },
+    { label: 'Assault',                     n: 723,  color: '#7a3b3b' },
+    { label: 'DWLS/License',               n: 554,  color: '#5c7a3b' },
+    { label: 'Theft/Property Crime',        n: 368,  color: OLIVE_DK },
+    { label: 'DV/Protection Order',         n: 327,  color: TEAL },
+    { label: 'Drug Offense',                n: 317,  color: OLIVE },
+    { label: 'Traffic/Vehicle',             n: 313,  color: AMBER },
+    { label: 'DOC/Supervision Violation',   n: 277,  color: '#8B1A1A' },
+    { label: 'FTA/Warrant',                 n: 200,  color: '#4a3b7a' },
+    { label: 'Burglary',                    n: 148,  color: '#7a5c3b' },
+    { label: 'Quality of Life',             n: 113,  color: '#6a7a3b' },
+    { label: 'Harassment/Stalking',         n: 109,  color: '#3b6a7a' },
+    { label: 'Sex Offense/Child Safety',    n: 91,   color: '#3b3b7a' },
+    { label: 'Obstruction/Weapons/CJ',      n: 87,   color: '#5c3b3b' },
+    { label: 'Arson/Fire',                  n: 11,   color: '#c45c20' },
+    { label: 'Homicide/Manslaughter',       n: 9,    color: '#2a0a0a' },
+    { label: 'Kidnapping/Imprisonment',     n: 6,    color: '#4a2a6a' },
+    { label: 'Other/Rare',                  n: 61,   color: GRAY },
+  ];
+  const total = pieData.reduce((s, d) => s + d.n, 0);
+
+  // Arc label plugin, draws percentage labels around the donut
+  const arcLabelPlugin = {
+    id: 'arcLabels',
+    afterDatasetDraw(chart) {
+      const { ctx, data } = chart;
+      const meta = chart.getDatasetMeta(0);
+      ctx.save();
+      meta.data.forEach((arc, i) => {
+        const pct = (data.datasets[0].data[i] / total * 100);
+        if (pct < 1.5) return; // skip tiny slices
+        const midAngle = (arc.startAngle + arc.endAngle) / 2;
+        const outerR = arc.outerRadius;
+        const r = outerR + 18;
+        const x = arc.x + r * Math.cos(midAngle);
+        const y = arc.y + r * Math.sin(midAngle);
+        const label = data.labels[i].split(' (')[0]; // just the name, no pct in label array
+        const shortLabels = {
+          'DUI/Impaired Driving': 'DUI',
+          'Assault': 'Assault',
+          'DWLS/License': 'DWLS/License',
+          'Theft/Property Crime': 'Theft/Property',
+          'DV/Protection Order': 'DV/Protection',
+          'Drug Offense': 'Drug',
+          'Traffic/Vehicle': 'Traffic/Vehicle',
+          'DOC/Supervision Violation': 'DOC/Supervision',
+          'FTA/Warrant': 'FTA/Warrant',
+          'Burglary': 'Burglary',
+          'Quality of Life': 'Quality of Life',
+          'Harassment/Stalking': 'Harassment',
+          'Sex Offense/Child Safety': 'Sex Offense',
+          'Obstruction/Weapons/CJ': 'Weapons/CJ',
+          'Arson/Fire': 'Arson',
+          'Homicide/Manslaughter': 'Homicide',
+          'Kidnapping/Imprisonment': 'Kidnap',
+          'Other/Rare': 'Other',
+        };
+        const displayLabel = shortLabels[label] || label;
+        ctx.textAlign = x > arc.x ? 'left' : 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#231f20';
+        ctx.font = `bold 9px 'Nunito Sans', sans-serif`;
+        ctx.fillText(`${displayLabel} ${pct.toFixed(1)}%`, x, y);
+      });
+      ctx.restore();
+    }
+  };
+
+  new Chart(document.getElementById('categoryPie'), {
+    type: 'doughnut',
+    plugins: [arcLabelPlugin],
+    data: {
+      labels: pieData.map(d => d.label),
+      datasets: [{
+        data: pieData.map(d => d.n),
+        backgroundColor: pieData.map(d => d.color),
+        borderWidth: 1.5,
+        borderColor: '#fff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { top: 30, bottom: 30, left: 80, right: 80 } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const pct = (ctx.raw / total * 100).toFixed(1);
+              return ` ${ctx.label}: ${ctx.raw} bookings (${pct}%)`;
+            }
+          }
+        }
+      }
+    }
+  });
+})();
+
+// ── 4. AGENCY BAR ──
+new Chart(document.getElementById('agencyBar'), {
+  type: 'bar',
+  data: {
+    labels: ['BPD','WCSO','WSP','Lummi PD','Ferndale PD','Blaine PD','Lynden PD','DOC','Other'],
+    datasets: [{
+      label: '2025 bookings',
+      data: [2168, 1232, 368, 321, 160, 137, 123, 73, 161],
+      backgroundColor: [AMBER, TEAL_DK, TEAL, OLIVE, OLIVE_DK, TEAL_LT, AMBER_LT, ROSE, GRAY],
+      borderRadius: 3
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { title: { display: true, text: 'Bookings' } },
+      x: { ticks: { maxRotation: 40 } }
+    }
+  }
+});
+
+// ── PASQUO ALIGNMENT CHART ──
+new Chart(document.getElementById('pasquoAlign'), {
+  type: 'bar',
+  data: {
+    labels: [
+      'Offenses\nvs. People',
+      'DUI / Traffic\nOffense',
+      'Offenses vs.\nGovt / Admin',
+      'Theft / Fraud /\nBurglary',
+      'Drug\nOffense',
+      'Weapons\nOffense',
+      'Other'
+    ],
+    datasets: [{
+      label: '2025 bookings',
+      data: [1279, 1197, 1172, 527, 315, 42, 211],
+      backgroundColor: [TEAL_DK, TEAL, '#8B1A1A', OLIVE_DK, OLIVE, '#5c3b3b', GRAY],
+      borderRadius: 4,
+      barPercentage: 0.65
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => {
+            const pct = (ctx.raw / 4743 * 100).toFixed(1);
+            return ` ${ctx.raw} bookings (${pct}%)`;
+          },
+          afterLabel: ctx => {
+            const notes = {
+              0: 'Assault, DV orders, harassment, stalking, sex offenses, homicide',
+              1: 'DUI, physical control, reckless driving, hit & run, eluding',
+              2: 'DOC detainers, DWLS, FTA warrants, probation violations, obstruction',
+              3: 'Burglary, theft, malicious mischief, possession of stolen property',
+              4: 'Controlled substance possession & delivery, drug paraphernalia',
+              5: 'Unlawful firearms, dangerous weapons, concealed carry',
+              6: 'Misc. rare offenses, federal holds, unclassified'
+            };
+            return notes[ctx.dataIndex] || '';
+          }
+        }
+      }
+    },
+    scales: {
+      x: { ticks: { font: { size: 10 } } },
+      y: {
+        title: { display: true, text: 'Bookings' },
+        ticks: {
+          callback: val => {
+            const pct = (val / 4743 * 100).toFixed(0);
+            return `${val} (${pct}%)`;
+          }
+        }
+      }
+    }
+  }
+});
+
+// ── 5. ALOS SENSITIVITY ──
+new Chart(document.getElementById('alosChart'), {
+  type: 'line',
+  data: {
+    labels: ['19 days','21 days','23 days','25 days','27 days','29 days'],
+    datasets: [{
+      label: 'Bed need at 2050',
+      data: [458, 506, 553, 604, 651, 699],
+      borderColor: TEAL_DK, backgroundColor: 'rgba(108,138,139,.12)',
+      borderWidth: 2.5, fill: true, tension: 0.3, pointRadius: 5,
+      pointBackgroundColor: [OLIVE, TEAL_LT, TEAL_LT, AMBER, TEAL_LT, ROSE]
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      annotation: {},
+      tooltip: {
+        callbacks: {
+          label: ctx => `Bed need: ${ctx.raw} beds`
+        }
+      }
+    },
+    scales: {
+      x: { title: { display: true, text: 'Average Length of Stay (days)' } },
+      y: { title: { display: true, text: 'Beds needed (2050)' }, min: 400, max: 750 }
+    }
+  }
+});
+
+// ── 6. SECURITY CLASSIFICATION ──
+new Chart(document.getElementById('securityChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Minimum', 'Medium', 'Maximum / High'],
+    datasets: [{
+      label: '2022',
+      data: [58.4, 33.9, 7.7],
+      backgroundColor: TEAL_LT, borderRadius: 2
+    },{
+      label: '2025',
+      data: [65.1, 30.4, 4.5],
+      backgroundColor: TEAL_DK, borderRadius: 2
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top' } },
+    scales: {
+      y: { title: { display: true, text: '% of ADP' }, max: 80 }
+    }
+  }
+});
+
+// ── 7. BED NEED RANGE ──
+new Chart(document.getElementById('bedRange'), {
+  type: 'bar',
+  data: {
+    labels: ['458 beds\n(ALOS = 19 days)', '604 beds\n(Primary forecast)', '699 beds\n(ALOS = 29 days)'],
+    datasets: [{
+      label: 'Bed need',
+      data: [458, 604, 699],
+      backgroundColor: [OLIVE, TEAL, ROSE],
+      borderRadius: 4,
+      barThickness: 60
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => `${ctx.raw} beds` } }
+    },
+    scales: {
+      y: { title: { display: true, text: 'Beds (2050 projection)' }, min: 350, max: 750 },
+      x: {}
+    }
+  }
+});
+
+// ── 8. DIVERSION PROGRAMS ──
+new Chart(document.getElementById('diversionChart'), {
+  type: 'bar',
+  data: {
+    labels: ['LEAD', 'GRACE', 'Recovery Court', 'Mental Health Court', 'Pretrial Services', 'ART', 'Crisis Stabilization'],
+    datasets: [{
+      label: 'Current capacity (people served)',
+      data: [130, 82, 55, 21, 120, 50, 32],
+      backgroundColor: TEAL, borderRadius: 3
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { title: { display: true, text: 'People served at any one time / cases per year' } }
+    }
+  }
+});
+</script>
+</body>
+</html>
